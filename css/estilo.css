@@ -131,6 +131,18 @@ h3 { font-size: 1.125rem; font-weight: 650; letter-spacing: -.005em; }
 .portada + section { border-top: 0; margin-top: 0; }
 .portada .tile { background: rgb(166 220 251 / .07); border-color: rgb(166 220 251 / .16); }
 .portada .aviso { background: none; }
+.portada { --yo: #338ced; --rival: #e76624; }
+.portada figure { --sup: #0d1f2c; border-color: rgb(166 220 251 / .16); }
+.cara { display: grid; gap: 20px; }
+.duelo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 24px 32px; }
+#g-radar { min-width: 0; overflow: hidden; }
+.radar { display: block; }
+.malla { fill: none; stroke: var(--eje); } .radar .rejilla { stroke: var(--eje); opacity: .6; }
+.area { stroke-width: 2; stroke-linejoin: round; }
+.a-rival { stroke: var(--rival); fill: var(--rival); fill-opacity: .08; } .a-yo { stroke: var(--yo); fill: var(--yo); fill-opacity: .22; }
+.punto.duda { fill: var(--sup); stroke: var(--yo); }
+.radar .val { fill: var(--tinta); font-weight: 650; }
+@media (max-width: 480px) { .portada figure { border: 0; padding: 0; background: none; } }
 .quien { color: var(--tinta2); }
 .retrato { display: grid; gap: .7rem; max-width: 68ch; font-size: 1.0625rem; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
