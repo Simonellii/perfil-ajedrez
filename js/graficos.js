@@ -75,6 +75,35 @@ export function lineas(el, { series, y: [y0, y1], fx = x => x, fy = v => num(v, 
   new ResizeObserver(() => { if (el.clientWidth !== ancho) { ancho = el.clientWidth; pinta(); } }).observe(el);
 }
 
+/**
+ * Radar: los rivales son el polígono regular de referencia y tú te sales (mejor) o te metes (peor).
+ * ejes: [{nombre: 'dos|líneas', rel, duda, pista}], con rel en % respecto a los rivales.
+ */
+export function radar(el, ejes) {
+  const T = 60, n = ejes.length, radio = rel => 0.55 + (0.45 * Math.max(-T, Math.min(T, rel))) / T;
+  const pinta = () => {
+    const W = el.clientWidth;
+    if (!W) return;
+    const R = Math.max(50, Math.min(170, W / 2 - 72)), H = 2 * R + 122, cx = W / 2, cy = R + 50;
+    const en = (k, r) => { const a = (2 * Math.PI * k) / n - Math.PI / 2; return [cx + R * r * Math.cos(a), cy + R * r * Math.sin(a)]; };
+    const poli = f => ejes.map((e, k) => en(k, f(e)).map(v => v.toFixed(1)).join(',')).join(' ');
+    el.innerHTML = `<svg class="radar" width="${W}" height="${H}" role="img" aria-label="${esc('Tú frente a tus rivales. ' + ejes.map(e => `${e.nombre.replace('|', ' ')}: ${signo(e.rel)} %`).join('; '))}">
+      ${[-30, 30, 60].map(v => `<polygon class="malla" points="${poli(() => radio(v))}"/>`).join('')}
+      ${ejes.map((_, k) => { const [x, y] = en(k, 1); return `<line class="rejilla" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`; }).join('')}
+      <polygon class="area a-rival" points="${poli(() => radio(0))}"/>
+      <polygon class="area a-yo" points="${poli(e => radio(e.rel))}"/>
+      ${ejes.map((e, k) => {
+        const [x, y] = en(k, radio(e.rel)), [lx, ly] = en(k, 1 + 14 / R), c = Math.cos((2 * Math.PI * k) / n - Math.PI / 2), s = Math.sin((2 * Math.PI * k) / n - Math.PI / 2);
+        const lin = e.nombre.split('|'), alto = 15 * lin.length, y0 = ly + 4 + (s < -0.9 ? -alto : s > 0.9 ? 8 : -alto / 2);
+        const ancla = Math.abs(c) < 0.1 ? 'middle' : c > 0 ? 'start' : 'end';
+        return `<g data-pista="${esc(e.pista)}"><circle class="punto p-yo${e.duda ? ' duda' : ''}" cx="${x}" cy="${y}" r="5"/><circle cx="${x}" cy="${y}" r="16" fill="transparent"/>
+          <text text-anchor="${ancla}">${lin.map((l, i) => `<tspan x="${lx}" y="${y0 + 15 * i}">${esc(l)}</tspan>`).join('')}<tspan class="val" x="${lx}" y="${y0 + alto}">${signo(e.rel)} %</tspan></text></g>`;
+      }).join('')}</svg>`;
+  };
+  let ancho = 0;
+  new ResizeObserver(() => { if (el.clientWidth !== ancho) { ancho = el.clientWidth; pinta(); } }).observe(el);
+}
+
 // ---------- Globo de información compartido ----------
 let globo;
 export function muestraPista(texto, x, y) {
@@ -91,7 +120,7 @@ export const ocultaPista = () => { if (globo) globo.style.display = 'none'; };
 document.addEventListener('pointermove', e => {
   const t = e.target.closest?.('[data-pista]');
   if (t) muestraPista(t.dataset.pista, e.clientX, e.clientY);
-  else if (!e.target.closest?.('svg')) ocultaPista();
+  else if (!e.target.closest?.('svg:not(.radar)')) ocultaPista();
 });
 document.addEventListener('focusin', e => {
   const t = e.target.closest?.('[data-pista]');

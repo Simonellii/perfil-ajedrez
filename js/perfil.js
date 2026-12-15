@@ -83,6 +83,11 @@ export function creaPerfil(usuario, partidas) {
   const orden = v => v.sort((a, b) => (b.certeza === 'clara') - (a.certeza === 'clara') || Math.abs(b.z) - Math.abs(a.z));
   R.fuertes = orden(R.metricas.filter(m => m.rel > 0 && m.certeza !== 'nula'));
   R.debiles = orden(R.metricas.filter(m => m.rel < 0 && m.certeza !== 'nula'));
+  // Radar del resumen: lo que más os separa en cada sentido y, hasta ocho, las facetas básicas.
+  const basicas = ['final', 'tactica', 'regalo', 'apertura', 'medio', 'ocasion', 'conversion', 'posicional', 'apuro', 'castigo', 'defensa'];
+  const elegidas = new Set([...R.debiles.slice(0, 3), ...R.fuertes.slice(0, 3)].map(m => m.id));
+  for (const id of basicas) if (elegidas.size < 8 && R.metricas.some(m => m.id === id)) elegidas.add(id);
+  R.radar = R.metricas.filter(m => elegidas.has(m.id));
 
   // --- adónde van los puntos
   R.fugas = Object.entries(TIPOS).map(([id, nombre]) => {

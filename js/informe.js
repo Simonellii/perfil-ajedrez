@@ -1,5 +1,5 @@
 // Monta el informe a partir del perfil calculado.
-import { esc, num, signo, figura, tabla, barrasPar, barras, divergente, lineas } from './graficos.js';
+import { esc, num, signo, figura, tabla, barrasPar, barras, divergente, lineas, radar } from './graficos.js';
 import { explica, resumenTexto } from './perfil.js';
 import { REFERENCIA } from './referencia.js';
 import { NOMBRE_PIEZA, nombreCasilla } from './tablero.js';
@@ -8,6 +8,8 @@ import { pinta, ejercicios, abrePartida, esp, variante, nombreMotivo } from './v
 const RITMO = { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rápidas', daily: 'Por correspondencia' };
 const pc = (x, d = 0) => (x === null || x === undefined ? '–' : num(x, d) + ' %');
 const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
+// Nombres del radar; la barra parte la línea
+const CORTO = { apertura: 'Apertura', medio: 'Medio|juego', final: 'Finales', regalo: 'No regalar|piezas', tactica: 'Ver táctica|del rival', ocasion: 'Táctica|propia', castigo: 'Castigar|errores', posicional: 'Juego|posicional', cerradas: 'Posiciones|cerradas', abiertas: 'Posiciones|abiertas', sindamas: 'Juego sin|damas', opuestos: 'Enroques|opuestos', igualada: 'Posiciones|igualadas', conversion: 'Rematar|ganadas', defensa: 'Salvar|perdidas', trasError: 'Calma tras|un error', apuro: 'Apuros|de tiempo', sinprisa: 'Con tiempo|de sobra' };
 const POCAS = 8; // por debajo de esto no se sacan conclusiones
 
 export function pintaInforme(raiz, R, sinAnalizar) {
@@ -16,6 +18,9 @@ export function pintaInforme(raiz, R, sinAnalizar) {
 
   // ---------- Resumen
   const tile = (n, v, d) => `<div class="tile"><span>${n}</span><strong>${v}</strong><small>${d}</small></div>`;
+  const duelo = (v, titulo, vacio) => `<div><h3>${titulo}</h3>${v.length ? `<ul class="puntos">${v.slice(0, 3).map(m => `<li><strong>${m.n}</strong><span>${mayus(explica(m))}.${m.certeza === 'probable' ? ' <em>Indicio, no seguro.</em>' : ''}</span></li>`).join('')}</ul>` : `<p class="nota">${vacio}</p>`}</div>`;
+  const cara = R.radar.length < 3 ? '' : figura({ titulo: 'Tú contra tus rivales', sub: 'Si tu línea se mete por dentro de la suya, ahí destacan ellos; si se sale, destacas tú. Punto hueco: la diferencia puede ser casualidad.', leyenda: true,
+    cuerpo: `<div class="cara"><div id="g-radar"></div><div class="duelo">${duelo(R.debiles, 'Donde destacan ellos', 'En nada con suficiente certeza.')}${duelo(R.fuertes, 'Donde destacas tú', 'En nada con suficiente certeza.')}</div></div>` });
   const cab = `<section id="resumen" class="portada"><p class="quien">${esc(R.usuario)} · ${R.N} partidas${R.eloRival ? ` · rivales de ${num(R.eloRival, 0)} de media` : ''}</p>
     <h1>${esc(R.retrato.titulo)}</h1><div class="retrato">${R.retrato.texto.map(t => `<p>${esc(t)}</p>`).join('')}</div>
     <div class="tiles">
@@ -24,6 +29,7 @@ export function pintaInforme(raiz, R, sinAnalizar) {
       ${tile('Errores graves por partida', num(R.graves.yo, 1), `rivales ${num(R.graves.rival, 1)}`)}
       ${tile('Partidas ganadas que rematas', R.ganadas.n ? pc(100 * R.ganadas.v / R.ganadas.n) : '–', `${R.ganadas.v} de ${R.ganadas.n} con ventaja decisiva`)}
     </div>
+    ${cara}
     ${R.N < 40 ? `<p class="aviso">Con ${R.N} partidas muchas diferencias pueden ser casualidad. A partir de 100 el estudio es bastante más fiable.</p>` : ''}
     ${sinAnalizar ? `<p class="aviso">${sinAnalizar} partidas se han quedado sin analizar y no cuentan en este informe.</p>` : ''}
     <div class="botones"><button class="imprime">Guardar como PDF</button><button class="copia">Copiar resumen en texto</button></div></section>`;
@@ -125,6 +131,7 @@ export function pintaInforme(raiz, R, sinAnalizar) {
 
   // ---------- Partes vivas
   const $ = s => raiz.querySelector(s);
+  if ($('#g-radar')) radar($('#g-radar'), R.radar.map(m => ({ nombre: CORTO[m.id] ?? m.n, rel: m.rel, duda: m.certeza === 'nula', pista: `${m.n}\n${mayus(explica(m))}\n${num(Math.abs(m.rel), 0)} % ${m.rel >= 0 ? 'mejor' : 'peor'} que ellos; diferencia ${{ clara: 'clara', probable: 'probable', nula: 'no concluyente' }[m.certeza]}` })));
   if ($('#g-curva')) {
     const ys = R.curva.map(c => c.y), a = Math.max(0, Math.floor((Math.min(...ys, 45) - 2) / 5) * 5), b = Math.min(100, Math.ceil((Math.max(...ys, 55) + 2) / 5) * 5);
     lineas($('#g-curva'), { series: [{ c: 'yo', p: R.curva }], y: [a, b], ejeX: 'Jugada', fy: v => num(v, 0) + ' %', ref: { v: 50, n: 'igualdad, 50 %' }, pista: k => `Tras la jugada ${R.curva[k].x}\nProbabilidad de victoria: ${pc(R.curva[k].y, 1)}\n${R.curva[k].n} partidas` });
