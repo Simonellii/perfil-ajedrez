@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radiografía de tu ajedrez</title>
+<meta name="description" content="Estudio gratuito de tus partidas de chess.com con Stockfish: en qué eres fuerte, en qué fallas y qué entrenar.">
+<link rel="icon" href="piezas/wN.svg">
+<link rel="stylesheet" href="css/estilo.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body data-vista="inicio">
+<div id="entrada">
+<div class="lado">
+<main id="inicio">
+  <h1>Radiografía de tu ajedrez</h1>
+  <p class="lema">Stockfish mira dentro de tus partidas y te dice cómo juegas, en qué fallas y qué entrenar primero.</p>
+  <form id="form">
+    <p id="error" role="alert" hidden></p>
+    <script>
+      if (location.protocol === 'file:') {
+        const e = document.querySelector('#error');
+        e.textContent = 'Para usarla en tu ordenador, ábrela con iniciar.bat: los navegadores no dejan usar el motor desde un archivo suelto.';
+        e.hidden = false;
+        document.querySelector('#form').onsubmit = () => false;
+      }
+    </script>
+    <noscript>Esta web necesita JavaScript.</noscript>
+
+    <div class="usuario">
+      <label for="usuario">Tu usuario</label>
+      <input id="usuario" name="usuario" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="nombre exacto">
+      <div class="origen" role="radiogroup" aria-label="De dónde salen las partidas">
+        <label><input type="radio" name="origen" value="chesscom" checked><span>chess.com</span></label>
+        <label><input type="radio" name="origen" value="pgn"><span>Archivo PGN</span></label>
+      </div>
+    </div>
+
+    <div class="mandos">
+      <div class="mando solo-pgn">
+        <label class="rotulo" for="pgn">Archivo</label>
+        <div><input type="file" id="pgn" name="pgn" accept=".pgn,.txt" multiple><small>Arriba, pon tu nombre tal como aparece en el PGN.</small></div>
+      </div>
+      <fieldset class="mando solo-chesscom"><legend class="rotulo">Ritmos</legend><div class="teclas sueltas">
+        <label><input type="checkbox" name="ritmo" value="rapid" checked><span>Rápidas</span></label>
+        <label><input type="checkbox" name="ritmo" value="blitz" checked><span>Blitz</span></label>
+        <label><input type="checkbox" name="ritmo" value="bullet"><span>Bullet</span></label>
+        <label><input type="checkbox" name="ritmo" value="daily"><span>Por días</span></label>
+      </div></fieldset>
+      <fieldset class="mando"><legend class="rotulo">Partidas</legend><div class="teclas">
+        <label><input type="radio" name="cuantas" value="25"><span>25</span></label>
+        <label><input type="radio" name="cuantas" value="50"><span>50</span></label>
+        <label><input type="radio" name="cuantas" value="100" checked><span>100</span></label>
+        <label><input type="radio" name="cuantas" value="200"><span>200</span></label>
+        <label><input type="radio" name="cuantas" value="400"><span>400</span></label>
+      </div></fieldset>
+      <fieldset class="mando"><legend class="rotulo">Profundidad</legend><div class="teclas">
+        <label><input type="radio" name="nivel" value="rapido"><span>Rápida</span></label>
+        <label><input type="radio" name="nivel" value="normal" checked><span>Normal</span></label>
+        <label><input type="radio" name="nivel" value="profundo"><span>Muy alta</span></label>
+      </div></fieldset>
+      <fieldset class="mando"><legend class="rotulo">Potencia</legend><div class="teclas">
+        <label><input type="radio" name="potencia" value="suave"><span>Suave</span></label>
+        <label><input type="radio" name="potencia" value="medio" checked><span>Media</span></label>
+        <label><input type="radio" name="potencia" value="alto"><span>Alta</span></label>
+      </div></fieldset>
+    </div>
+
+    <button class="prim grande">Analizar mis partidas</button>
+    <p id="estimacion" aria-live="polite"></p>
+  </form>
+</main>
+
+<main id="progreso">
+  <h1 id="p-titulo" aria-live="polite">Buscando tus partidas</h1>
+  <progress id="p-barra" max="1" aria-label="Progreso del análisis"></progress>
+  <p id="p-detalle"></p>
+  <p class="nota">Puedes usar otras pestañas, pero no cierres esta. Cada partida terminada se guarda en este navegador: si paras, la próxima vez seguirá donde lo dejó.</p>
+  <button id="parar">Cancelar</button>
+</main>
+</div>
+
+<figure class="placa" aria-hidden="true">
+  <div class="pelicula"><div id="placa-piezas"></div><svg id="placa-rayos" viewBox="0 0 8 8"></svg><i class="barrido"></i></div>
+  <svg id="placa-curva" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+  <figcaption><span id="placa-pie"></span><span id="placa-dato"></span></figcaption>
+</figure>
+</div>
+
+<div id="vista-informe">
+  <header class="barra"><strong>Radiografía de tu ajedrez</strong><button id="otro">Nuevo análisis</button></header>
+  <main id="informe"></main>
+</div>
+
+<footer>
+  Análisis con <a href="https://github.com/nmrugg/stockfish.js" rel="noopener">Stockfish.js</a> (<a href="motor/LICENCIA-GPL3.txt">GPLv3</a>), reglas con <a href="https://github.com/jhlywa/chess.js" rel="noopener">chess.js</a>, piezas de Colin M. L. Burnett (GPLv2+) y letra <a href="fuente/LICENCIA-OFL.txt">Archivo</a>. Sin relación con Chess.com.
+</footer>
+</body>
+</html>
